@@ -1,0 +1,288 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+}
+
+.menu {
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 500px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 2em;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 0;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 15px;
+    transition: transform 0.2s;
+}
+
+.item:hover {
+    transform: translateX(5px);
+}
+
+.item img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.item-info {
+    flex: 1;
+    margin-left: 15px;
+}
+
+.item-info h3 {
+    margin: 0 0 8px 0;
+    color: #333;
+    font-size: 1.1em;
+}
+
+.price {
+    font-weight: bold;
+    color: #4caf50;
+    font-size: 1.1em;
+}
+
+input[type="number"] {
+    width: 60px;
+    padding: 8px;
+    margin-left: 10px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: center;
+    transition: border-color 0.3s;
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: #4caf50;
+}
+
+.total-section {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.total-section h3 {
+    color: #333;
+    font-size: 1.3em;
+}
+
+.total-section span {
+    color: #4caf50;
+}
+
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #4caf50;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+button:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: #667eea;
+    margin-top: 10px;
+}
+
+.btn-secondary:hover {
+    background: #5568d3;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 10% auto;
+    padding: 30px;
+    border: none;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+}
+
+#modalTitulo {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+#modalConteudo {
+    color: #666;
+    line-height: 1.6;
+}
+
+#modalConteudo code {
+    background: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: #667eea;
+}
+
+.pedidos-lista {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.pedido-card {
+    background: #f8f9fa;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4caf50;
+}
+
+.pedido-card h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.pedido-card p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.pedido-card ul {
+    margin-top: 10px;
+    margin-left: 20px;
+}
+
+.pedido-card li {
+    color: #666;
+    margin: 3px 0;
+}
+
+.stats {
+    line-height: 1.8;
+}
+
+.stats h3, .stats h4 {
+    color: #333;
+    margin: 15px 0 10px 0;
+}
+
+.stats p {
+    margin: 8px 0;
+    color: #666;
+}
+
+.stats ul {
+    margin-left: 20px;
+}
+
+.stats li {
+    color: #666;
+    margin: 5px 0;
+}
+
+/* Responsivo */
+@media (max-width: 480px) {
+    .menu {
+        padding: 20px;
+    }
+    
+    h1 {
+        font-size: 1.5em;
+    }
+    
+    .item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .item-info {
+        margin: 10px 0;
+    }
+    
+    input[type="number"] {
+        margin: 10px 0 0 0;
+    }
+}

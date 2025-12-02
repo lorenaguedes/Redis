@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafeteria - Carrinho com Redis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="menu">
+        <h1>☕ Cafés</h1>
+
+        <div class="item">
+            <img src="img/super_coffee.png" alt="Super Coffee">
+            <div class="item-info">
+                <h3>Super Coffee</h3>
+                <span class="price" data-price="4.50">R$ 4.50</span>
+            </div>
+            <input type="number" min="0" value="0" class="qty">
+        </div>
+
+        <div class="item">
+            <img src="img/mocha_delicious.png" alt="Mocha Delicious">
+            <div class="item-info">
+                <h3>Mocha Delicious</h3>
+                <span class="price" data-price="4.80">R$ 4.80</span>
+            </div>
+            <input type="number" min="0" value="0" class="qty">
+        </div>
+
+        <div class="item">
+            <img src="img/latte_love.png" alt="Latte Love">
+            <div class="item-info">
+                <h3>Latte Love</h3>
+                <span class="price" data-price="4.20">R$ 4.20</span>
+            </div>
+            <input type="number" min="0" value="0" class="qty">
+        </div>
+
+        <div class="total-section">
+            <h3>Total: R$ <span id="total">0.00</span></h3>
+        </div>
+
+        <button id="confirmar">Confirmar Compra</button>
+        <button id="verPedidos" class="btn-secondary">Ver Pedidos</button>
+        <button id="verEstatisticas" class="btn-secondary">Estatísticas</button>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitulo">Resultado</h2>
+            <div id="modalConteudo"></div>
+        </div>
+    </div>
+
+    <script>
+        // Atualizar total em tempo real
+        function atualizarTotal() {
+            let total = 0;
+            document.querySelectorAll(".item").forEach((el) => {
+                const preco = parseFloat(el.querySelector(".price").dataset.price);
+                const qtd = parseInt(el.querySelector(".qty").value) || 0;
+                total += preco * qtd;
+            });
+            document.getElementById("total").innerText = total.toFixed(2);
+        }
+
+        // Adicionar listeners para atualizar total
+        document.querySelectorAll(".qty").forEach(input => {
+            input.addEventListener("input", atualizarTotal);
+        });
+
+        // Modal
+        const modal = document.getElementById("modal");
+        const span = document.getElementsByClassName("close")[0];
+
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        function mostrarModal(titulo, conteudo) {
+            document.getElementById("modalTitulo").innerText = titulo;
+            document.getElementById("modalConteudo").innerHTML = conteudo;
+            modal.style.display = "block";
+        }
+
+        // Confirmar pedido
+        document.getElementById("confirmar").addEventListener("click", async () => {
+            const items = [];
+            document.querySelectorAll(".item").forEach((el) => {
+                const nome = el.querySelector("h3").innerText;
+                const preco = parseFloat(el.querySelector(".price").dataset.price);
+                const qtd = parseInt(el.querySelector(".qty").value);
+                if (qtd > 0) {
+                    items.push({ nome, quantidade: qtd, preco });
+                }
+            });
+
+            if (items.length === 0) {
+                alert("Adicione pelo menos um item ao carrinho!");
+                return;
+            }
+
+            try {
+                const response = await fetch("/pedido", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ itens: items })
+                });
+
+                const data = await response.json();
+
+                if (data.sucesso) {
+                    const conteudo = `
+                        <p><strong>✅ ${data.mensagem}</strong></p>
+                        <p>ID do Pedido: <code>${data.pedidoId}</code></p>
+                        <p>Total: <strong>R$ ${data.total}</strong></p>
+                        <br>
+                        <p>Seu pedido foi salvo no Redis e está sendo preparado!</p>
+                    `;
+                    mostrarModal("Pedido Confirmado!", conteudo);
+
+                    // Limpar carrinho
+                    document.querySelectorAll(".qty").forEach(input => {
+                        input.value = 0;
+                    });
+                    atualizarTotal();
+                } else {
+                    alert("Erro: " + data.erro);
+                }
+            } catch (error) {
+                console.error("Erro:", error);
+                alert("Erro ao enviar pedido. Verifique se o servidor está rodando.");
+            }
+        });
+
+        // Ver pedidos
+        document.getElementById("verPedidos").addEventListener("click", async () => {
+            try {
+                const response = await fetch("/pedidos");
+                const pedidos = await response.json();
+
+                if (pedidos.length === 0) {
+                    mostrarModal("Pedidos", "<p>Nenhum pedido encontrado.</p>");
+                    return;
+                }
+
+                let html = "<div class='pedidos-lista'>";
+                pedidos.forEach(pedido => {
+                    html += `
+                        <div class="pedido-card">
+                            <h3>Pedido #${pedido.id.substring(0, 8)}...</h3>
+                            <p><strong>Data:</strong> ${new Date(pedido.data).toLocaleString('pt-BR')}</p>
+                            <p><strong>Status:</strong> ${pedido.status}</p>
+                            <p><strong>Total:</strong> R$ ${pedido.total}</p>
+                            <p><strong>Itens:</strong></p>
+                            <ul>
+                                ${pedido.itens.map(item => 
+                                    `<li>${item.quantidade}x ${item.nome} - R$ ${(item.quantidade * item.preco).toFixed(2)}</li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    `;
+                });
+                html += "</div>";
+
+                mostrarModal("Todos os Pedidos", html);
+            } catch (error) {
+                console.error("Erro:", error);
+                alert("Erro ao buscar pedidos.");
+            }
+        });
+
+        // Ver estatísticas
+        document.getElementById("verEstatisticas").addEventListener("click", async () => {
+            try {
+                const response = await fetch("/estatisticas");
+                const stats = await response.json();
+
+                let html = `
+                    <div class="stats">
+                        <h3>📊 Resumo de Vendas</h3>
+                        <p><strong>Total de Pedidos:</strong> ${stats.totalPedidos}</p>
+                        <p><strong>Valor Total:</strong> R$ ${stats.totalVendas}</p>
+                        <br>
+                        <h4>Produtos Vendidos:</h4>
+                        <ul>
+                `;
+
+                for (const [produto, quantidade] of Object.entries(stats.produtosVendidos)) {
+                    html += `<li>${produto}: ${quantidade} unidades</li>`;
+                }
+
+                html += `
+                        </ul>
+                    </div>
+                `;
+
+                mostrarModal("Estatísticas", html);
+            } catch (error) {
+                console.error("Erro:", error);
+                alert("Erro ao buscar estatísticas.");
+            }
+        });
+    </script>
+</body>
+
+</html>
